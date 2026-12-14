@@ -31,14 +31,18 @@ export async function saveSelfieImage(dataUrl: string): Promise<string> {
 
   if (supabaseUrl && supabaseKey) {
     const uploadEndpoint = `${supabaseUrl.replace(/\/$/, '')}/storage/v1/object/${bucket}/${relativePath}`;
+    const headers: Record<string, string> = {
+      apikey: supabaseKey,
+      'Content-Type': mime,
+      'x-upsert': 'true',
+    };
+    if (!supabaseKey.startsWith('sb_secret_')) {
+      headers.Authorization = `Bearer ${supabaseKey}`;
+    }
+
     const res = await fetch(uploadEndpoint, {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${supabaseKey}`,
-        apikey: supabaseKey,
-        'Content-Type': mime,
-        'x-upsert': 'true',
-      },
+      headers,
       body: buffer,
     });
 
