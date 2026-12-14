@@ -343,7 +343,7 @@ export default function AdminSettingsPage() {
                 <label className="label-text">Phạt mức 1 (đ)</label>
                 <input
                   type="number"
-                  step={5000}
+                  step={1}
                   className="input-field"
                   value={settings.penaltyTier1Amount}
                   onChange={(e) =>
@@ -355,7 +355,7 @@ export default function AdminSettingsPage() {
                 <label className="label-text">Phạt mức 2 (đ)</label>
                 <input
                   type="number"
-                  step={5000}
+                  step={1}
                   className="input-field"
                   value={settings.penaltyTier2Amount}
                   onChange={(e) =>
@@ -369,7 +369,7 @@ export default function AdminSettingsPage() {
               <label className="label-text">Tiền phạt mỗi phút trễ/sớm (VNĐ/phút)</label>
               <input
                 type="number"
-                step={500}
+                step={1}
                 className="input-field"
                 value={settings.penaltyPerMinute}
                 onChange={(e) => setSettings({ ...settings, penaltyPerMinute: Number(e.target.value) })}
@@ -382,7 +382,7 @@ export default function AdminSettingsPage() {
               <label className="label-text">Phạt vắng không phép (VNĐ/ca)</label>
               <input
                 type="number"
-                step={10000}
+                step={1}
                 className="input-field"
                 value={settings.absentPenaltyAmount}
                 onChange={(e) => setSettings({ ...settings, absentPenaltyAmount: Number(e.target.value) })}
@@ -543,7 +543,7 @@ export default function AdminSettingsPage() {
                 <input
                   type="number"
                   min={0}
-                  step={5000}
+                  step={1}
                   required
                   className="input-field text-xs"
                   value={newAllowance.defaultAmount}

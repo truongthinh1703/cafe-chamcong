@@ -444,11 +444,16 @@ export default function AdminPayrollPage() {
                     <input
                       type="number"
                       min={1000}
-                      step={5000}
+                      step={1}
                       required
                       className="input-field font-bold"
-                      value={adjForm.amount}
-                      onChange={(e) => setAdjForm({ ...adjForm, amount: Number(e.target.value) })}
+                      value={adjForm.amount === 0 ? '' : adjForm.amount}
+                      onChange={(e) =>
+                        setAdjForm({
+                          ...adjForm,
+                          amount: e.target.value === '' ? 0 : Number(e.target.value),
+                        })
+                      }
                     />
                   </div>
                 </div>

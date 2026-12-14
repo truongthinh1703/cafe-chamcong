@@ -478,7 +478,7 @@ export default function AdminStaffPage() {
                   <input
                     type="number"
                     min={0}
-                    step={1000}
+                    step={1}
                     required
                     className="input-field font-semibold"
                     value={form.hourlyRate}
@@ -635,7 +635,7 @@ export default function AdminStaffPage() {
                 <input
                   type="number"
                   min={0}
-                  step={5000}
+                  step={1}
                   required
                   placeholder="Số tiền"
                   className="input-field text-xs"
