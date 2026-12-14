@@ -28,7 +28,7 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const actor = await requireAuth(['ADMIN', 'MANAGER']);
+    const actor = await requireAuth(['ADMIN']);
     const { id } = await context.params;
     const body = updateStaffSchema.parse(await req.json());
     const db = await getDb();

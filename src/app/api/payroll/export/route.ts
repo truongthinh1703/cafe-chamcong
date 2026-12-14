@@ -9,7 +9,7 @@ import { formatVnMonth } from '@/lib/time';
 
 export async function GET(req: Request) {
   try {
-    await requireAuth(['ADMIN', 'MANAGER']);
+    await requireAuth(['ADMIN']);
     const { searchParams } = new URL(req.url);
     const month = searchParams.get('month') || formatVnMonth();
     const db = await getDb();

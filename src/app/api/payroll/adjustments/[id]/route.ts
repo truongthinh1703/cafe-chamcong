@@ -8,7 +8,7 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    await requireAuth(['ADMIN', 'MANAGER']);
+    await requireAuth(['ADMIN']);
     const { id } = await context.params;
     const db = await getDb();
 

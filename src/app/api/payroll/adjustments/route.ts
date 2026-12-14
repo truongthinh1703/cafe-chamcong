@@ -40,7 +40,7 @@ export async function GET(req: Request) {
     ]);
 
     const userMap = new Map(allUsers.map((u) => [u.id, u]));
-    const filtered = actor.role === 'STAFF' ? rows.filter((r) => r.userId === actor.id) : rows;
+    const filtered = actor.role !== 'ADMIN' ? rows.filter((r) => r.userId === actor.id) : rows;
 
     return NextResponse.json({
       adjustments: filtered.map((r) => ({
@@ -55,7 +55,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const actor = await requireAuth(['ADMIN', 'MANAGER']);
+    const actor = await requireAuth(['ADMIN']);
     const body = createSchema.parse(await req.json());
     const db = await getDb();
 

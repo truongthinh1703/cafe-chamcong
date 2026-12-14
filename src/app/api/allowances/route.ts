@@ -26,7 +26,7 @@ const bodySchema = z.discriminatedUnion('mode', [createTypeSchema, assignUserSch
 
 export async function GET() {
   try {
-    await requireAuth(['ADMIN', 'MANAGER']);
+    await requireAuth(['ADMIN']);
     const db = await getDb();
     const [types, assigned] = await Promise.all([
       db.select().from(allowanceTypes).where(eq(allowanceTypes.isActive, true)).orderBy(asc(allowanceTypes.name)),

@@ -31,17 +31,21 @@ export async function GET(req: Request) {
     const db = await getDb();
     const allUsers = await db.select().from(users).orderBy(asc(users.employeeCode));
 
-    // Staff can only fetch lightweight coworker list (for Shift Swap)
-    if (actor.role === 'STAFF') {
+    // Non-ADMIN (STAFF & MANAGER) only receive safe operational fields (no wages/bank details)
+    if (actor.role !== 'ADMIN') {
       return NextResponse.json({
         staff: allUsers
-          .filter((u) => u.isActive && u.role !== 'ADMIN')
+          .filter(
+            (u) =>
+              (actor.role === 'STAFF' || activeOnly ? u.isActive : true) && u.role !== 'ADMIN'
+          )
           .map((u) => ({
             id: u.id,
             employeeCode: u.employeeCode,
             fullName: u.fullName,
             position: u.position,
             role: u.role,
+            isActive: u.isActive,
           })),
       });
     }
@@ -88,7 +92,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const actor = await requireAuth(['ADMIN', 'MANAGER']);
+    const actor = await requireAuth(['ADMIN']);
     const body = createStaffSchema.parse(await req.json());
     if (actor.role === 'MANAGER' && body.role === 'ADMIN') {
       return NextResponse.json({ error: 'Quản lý không thể tạo tài khoản Chủ quán.' }, { status: 403 });

@@ -41,7 +41,7 @@ export async function GET(req: Request) {
         .where(eq(payrollItems.periodId, period.id));
 
       const filtered =
-        actor.role === 'STAFF'
+        actor.role !== 'ADMIN'
           ? savedItems.filter((it) => it.userId === actor.id)
           : savedItems;
 
@@ -82,7 +82,7 @@ export async function GET(req: Request) {
     const computed = await computeLivePayrollForMonth(
       db,
       month,
-      actor.role === 'STAFF' ? actor.id : undefined
+      actor.role !== 'ADMIN' ? actor.id : undefined
     );
 
     const savedMap = new Map<string, typeof payrollItems.$inferSelect>();
@@ -169,7 +169,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const actor = await requireAuth(['ADMIN', 'MANAGER']);
+    const actor = await requireAuth(['ADMIN']);
     const body = actionSchema.parse(await req.json());
     const db = await getDb();
     const now = new Date();

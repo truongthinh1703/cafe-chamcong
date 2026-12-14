@@ -39,15 +39,17 @@ interface NotificationItem {
 }
 
 const NAV_ITEMS = [
-  { href: '/admin', label: 'Tổng quan', icon: LayoutDashboard },
-  { href: '/admin/attendance', label: 'Chấm công', icon: Clock },
-  { href: '/admin/shifts', label: 'Ca & Xếp lịch', icon: CalendarRange },
-  { href: '/admin/requests', label: 'Duyệt đơn từ', icon: FileCheck2 },
-  { href: '/admin/payroll', label: 'Bảng lương', icon: Wallet },
-  { href: '/admin/staff', label: 'Nhân viên', icon: Users },
-  { href: '/admin/settings', label: 'Cài đặt quán', icon: Settings },
-  { href: '/admin/audit-logs', label: 'Nhật ký hệ thống', icon: ScrollText },
+  { href: '/admin', label: 'Tổng quan', icon: LayoutDashboard, adminOnly: false },
+  { href: '/admin/attendance', label: 'Chấm công', icon: Clock, adminOnly: false },
+  { href: '/admin/shifts', label: 'Ca & Xếp lịch', icon: CalendarRange, adminOnly: false },
+  { href: '/admin/requests', label: 'Duyệt đơn từ', icon: FileCheck2, adminOnly: false },
+  { href: '/admin/payroll', label: 'Bảng lương', icon: Wallet, adminOnly: true },
+  { href: '/admin/staff', label: 'Nhân viên', icon: Users, adminOnly: true },
+  { href: '/admin/settings', label: 'Cài đặt quán', icon: Settings, adminOnly: true },
+  { href: '/admin/audit-logs', label: 'Nhật ký hệ thống', icon: ScrollText, adminOnly: true },
 ];
+
+const ADMIN_ONLY_PREFIXES = ['/admin/payroll', '/admin/staff', '/admin/settings', '/admin/audit-logs'];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -106,7 +108,17 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     router.replace('/login');
   };
 
-  if (loading) {
+  const isRestrictedForManager =
+    user?.role === 'MANAGER' &&
+    ADMIN_ONLY_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+
+  useEffect(() => {
+    if (isRestrictedForManager) {
+      router.replace('/admin');
+    }
+  }, [isRestrictedForManager, router]);
+
+  if (loading || isRestrictedForManager) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-cream-50">
         <div className="flex items-center gap-3 text-espresso-700 font-medium">
@@ -115,6 +127,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
+
+  const visibleNavItems = NAV_ITEMS.filter((item) => !item.adminOnly || user?.role === 'ADMIN');
 
   return (
     <div className="min-h-screen flex bg-cream-50">
@@ -126,12 +140,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="min-w-0">
             <div className="font-bold text-white truncate">{shopName}</div>
-            <div className="text-xs text-espresso-300">Quản trị chấm công</div>
+            <div className="text-xs text-espresso-300">
+              {user?.role === 'ADMIN' ? 'Chủ quán • Toàn quyền' : 'Quản lý ca • Vận hành'}
+            </div>
           </div>
         </div>
 
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {NAV_ITEMS.map((item) => {
+          {visibleNavItems.map((item) => {
             const Icon = item.icon;
             const isActive =
               item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href);
@@ -190,7 +206,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
             <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-              {NAV_ITEMS.map((item) => {
+              {visibleNavItems.map((item) => {
                 const Icon = item.icon;
                 const isActive =
                   item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href);

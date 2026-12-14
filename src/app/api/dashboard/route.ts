@@ -8,7 +8,7 @@ import { formatVnDate, formatVnMonth } from '@/lib/time';
 
 export async function GET() {
   try {
-    await requireAuth(['ADMIN', 'MANAGER']);
+    const actor = await requireAuth(['ADMIN', 'MANAGER']);
     const db = await getDb();
     await syncMissingCheckouts(db);
 
@@ -87,6 +87,7 @@ export async function GET() {
     return NextResponse.json({
       today,
       month,
+      role: actor.role,
       shopName: settings.shopName,
       stats: {
         activeStaffCount: allUsers.filter((u) => u.isActive && u.role !== 'ADMIN').length,
@@ -95,7 +96,7 @@ export async function GET() {
         lateTodayCount,
         pendingRequestsCount: pendingReqs.length,
         missingCheckoutCount: missingCheckouts.length,
-        estimatedTotalNet,
+        estimatedTotalNet: actor.role === 'ADMIN' ? estimatedTotalNet : null,
         estimatedTotalMinutes,
       },
       workingNow: workingNow.map((w) => ({

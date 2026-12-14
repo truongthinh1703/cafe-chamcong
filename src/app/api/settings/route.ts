@@ -44,10 +44,15 @@ export async function GET() {
     }
     return NextResponse.json({
       settings: {
-        ...s,
-        kioskSecret: undefined,
-        kioskPin: undefined,
-        telegramBotToken: s.telegramBotToken ? '********' : null,
+        shopName: s.shopName,
+        shopAddress: s.shopAddress,
+        qrStepSeconds: s.qrStepSeconds,
+        requireSelfie: s.requireSelfie,
+        enableGpsCheck: s.enableGpsCheck,
+        lateGraceMinutes: s.lateGraceMinutes,
+        earlyLeaveGraceMinutes: s.earlyLeaveGraceMinutes,
+        roundingMinutes: s.roundingMinutes,
+        missingCheckoutAfterMinutes: s.missingCheckoutAfterMinutes,
       },
     });
   } catch (err) {

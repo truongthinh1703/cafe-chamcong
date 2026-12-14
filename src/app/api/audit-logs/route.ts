@@ -5,7 +5,7 @@ import { handleApiError, requireAuth } from '@/lib/auth';
 
 export async function GET() {
   try {
-    await requireAuth(['ADMIN', 'MANAGER']);
+    await requireAuth(['ADMIN']);
     const db = await getDb();
     const logs = await db
       .select()

@@ -24,6 +24,7 @@ import {
 interface DashboardData {
   today: string;
   month: string;
+  role?: 'ADMIN' | 'MANAGER';
   shopName: string;
   stats: {
     activeStaffCount: number;
@@ -32,7 +33,7 @@ interface DashboardData {
     lateTodayCount: number;
     pendingRequestsCount: number;
     missingCheckoutCount: number;
-    estimatedTotalNet: number;
+    estimatedTotalNet: number | null;
     estimatedTotalMinutes: number;
   };
   workingNow: Array<{
@@ -88,7 +89,9 @@ export default function AdminDashboardPage() {
             Tổng quan vận hành hôm nay ({data ? formatVnFullDate(data.today) : '...'})
           </h1>
           <p className="text-sm text-espresso-600">
-            Theo dõi ai đang trong ca, cảnh báo đi trễ / quên check-out và quỹ lương tạm tính tháng.
+            {data?.role === 'MANAGER'
+              ? 'Theo dõi ai đang trong ca, cảnh báo đi trễ / quên check-out và tổng giờ công tháng.'
+              : 'Theo dõi ai đang trong ca, cảnh báo đi trễ / quên check-out và quỹ lương tạm tính tháng.'}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -144,18 +147,31 @@ export default function AdminDashboardPage() {
           </div>
         </Link>
 
-        <Link href="/admin/payroll" className="card p-4 space-y-1 hover:bg-cream-50 transition">
-          <div className="flex items-center justify-between text-xs font-semibold text-espresso-500">
-            <span>Quỹ lương tạm tính ({data?.month || ''})</span>
-            <Wallet className="w-4 h-4 text-espresso-700" />
-          </div>
-          <div className="text-2xl font-extrabold text-espresso-950">
-            {formatVnd(data?.stats.estimatedTotalNet ?? 0)}
-          </div>
-          <div className="text-xs text-espresso-500">
-            Tổng {formatMinutesToHours(data?.stats.estimatedTotalMinutes ?? 0)} công toàn quán
-          </div>
-        </Link>
+        {data?.role === 'ADMIN' && data.stats.estimatedTotalNet !== null ? (
+          <Link href="/admin/payroll" className="card p-4 space-y-1 hover:bg-cream-50 transition">
+            <div className="flex items-center justify-between text-xs font-semibold text-espresso-500">
+              <span>Quỹ lương tạm tính ({data?.month || ''})</span>
+              <Wallet className="w-4 h-4 text-espresso-700" />
+            </div>
+            <div className="text-2xl font-extrabold text-espresso-950">
+              {formatVnd(data.stats.estimatedTotalNet)}
+            </div>
+            <div className="text-xs text-espresso-500">
+              Tổng {formatMinutesToHours(data.stats.estimatedTotalMinutes ?? 0)} công toàn quán
+            </div>
+          </Link>
+        ) : (
+          <Link href="/admin/attendance" className="card p-4 space-y-1 hover:bg-cream-50 transition">
+            <div className="flex items-center justify-between text-xs font-semibold text-espresso-500">
+              <span>Tổng giờ công ({data?.month || ''})</span>
+              <Clock className="w-4 h-4 text-espresso-700" />
+            </div>
+            <div className="text-2xl font-extrabold text-espresso-950">
+              {formatMinutesToHours(data?.stats.estimatedTotalMinutes ?? 0)}
+            </div>
+            <div className="text-xs text-espresso-500">Tổng giờ làm toàn quán tháng này</div>
+          </Link>
+        )}
       </div>
 
       {/* Main 2-column Live Status */}
