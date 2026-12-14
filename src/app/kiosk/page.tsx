@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Coffee, Lock, RefreshCw, Users, ShieldCheck, ArrowLeft, Clock } from 'lucide-react';
 import { useToast } from '@/components/ui/Toast';
@@ -36,7 +36,17 @@ export default function KioskPage() {
   const [clockText, setClockText] = useState('--:--:--');
   const [dateText, setDateText] = useState('');
 
-  const fetchQr = useCallback(async () => {
+  const localExpiresAtRef = useRef(0);
+  const clockOffsetMsRef = useRef(0);
+  const isFetchingRef = useRef(false);
+  const lastFetchAtRef = useRef(0);
+
+  const fetchQr = useCallback(async (force = false) => {
+    if (isFetchingRef.current) return;
+    if (!force && Date.now() - lastFetchAtRef.current < 3000) return;
+
+    isFetchingRef.current = true;
+    lastFetchAtRef.current = Date.now();
     try {
       const res = await fetch('/api/kiosk/qr', { cache: 'no-store' });
       if (res.status === 401) {
@@ -45,22 +55,39 @@ export default function KioskPage() {
       }
       if (!res.ok) return;
       const json: KioskData = await res.json();
+      const nowLocal = Date.now();
+      clockOffsetMsRef.current = json.serverNowMs - nowLocal;
+      const safeRem = Math.max(2, Number(json.remainingSeconds) || json.stepSeconds || 30);
+      localExpiresAtRef.current = nowLocal + safeRem * 1000;
       setLocked(false);
       setData(json);
-      setCountdown(json.remainingSeconds);
+      setCountdown(safeRem);
     } catch {
       // keep showing last state until network returns
+    } finally {
+      isFetchingRef.current = false;
     }
   }, []);
 
   useEffect(() => {
-    void fetchQr();
+    void fetchQr(true);
   }, [fetchQr]);
 
-  // Smooth 1-second tick for live clock + QR countdown + automatic refresh when expired
+  // Refresh immediately when returning to the Kiosk tab after QR expired
+  useEffect(() => {
+    const onVisibility = () => {
+      if (!document.hidden && !locked && Date.now() >= localExpiresAtRef.current) {
+        void fetchQr(true);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [locked, fetchQr]);
+
+  // Smooth 1-second tick using server-synced relative countdown (immune to device clock skew)
   useEffect(() => {
     const timer = setInterval(() => {
-      const now = new Date();
+      const now = new Date(Date.now() + clockOffsetMsRef.current);
       setClockText(
         now.toLocaleTimeString('vi-VN', {
           timeZone: 'Asia/Ho_Chi_Minh',
@@ -80,17 +107,19 @@ export default function KioskPage() {
         })
       );
 
-      if (data && !locked) {
-        const rem = Math.ceil((data.expiresAtMs - Date.now()) / 1000);
+      if (!locked && localExpiresAtRef.current > 0) {
+        const rem = Math.ceil((localExpiresAtRef.current - Date.now()) / 1000);
         if (rem <= 0) {
-          void fetchQr();
+          if (!document.hidden) {
+            void fetchQr(false);
+          }
         } else {
           setCountdown(rem);
         }
       }
     }, 1000);
     return () => clearInterval(timer);
-  }, [data, locked, fetchQr]);
+  }, [locked, fetchQr]);
 
   const handleUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -107,7 +136,7 @@ export default function KioskPage() {
     toast('Đã mở khóa màn hình Kiosk quầy thu ngân!', 'success');
     setPin('');
     setLocked(false);
-    void fetchQr();
+    void fetchQr(true);
   };
 
   if (locked) {
@@ -245,7 +274,7 @@ export default function KioskPage() {
               <Users className="w-5 h-5" /> Đang trong ca ({data?.workingNow.length || 0})
             </h2>
             <button
-              onClick={() => void fetchQr()}
+              onClick={() => void fetchQr(true)}
               className="p-2 rounded-lg text-espresso-300 hover:bg-espresso-800 hover:text-white"
               title="Làm mới"
             >
